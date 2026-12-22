@@ -1,0 +1,49 @@
+name: Native builds
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux
+            gradle-args: ":composeApp:assembleDebug :composeApp:packageUberJarForCurrentOS :composeApp:wasmJsBrowserDistribution"
+            artifact-path: |
+              composeApp/build/outputs/apk/debug/composeApp-debug.apk
+              composeApp/build/compose/jars/Nodexa-linux-x64-*.jar
+              composeApp/build/dist/wasmJs/productionExecutable
+          - os: windows-latest
+            name: windows
+            gradle-args: ":composeApp:packageReleaseDistributionForCurrentOS"
+            artifact-path: |
+              composeApp/build/compose/binaries/main-release/exe/*.exe
+          - os: macos-latest
+            name: macos
+            gradle-args: ":composeApp:packageReleaseDistributionForCurrentOS"
+            artifact-path: |
+              composeApp/build/compose/binaries/main-release/dmg/*.dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test core
+        run: ./gradlew :core:jvmTest --console=plain
+      - name: Build ${{ matrix.name }} artifacts
+        shell: bash
+        run: ./gradlew ${{ matrix.gradle-args }} --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nodexa-${{ matrix.name }}
+          path: ${{ matrix.artifact-path }}
+          if-no-files-found: error

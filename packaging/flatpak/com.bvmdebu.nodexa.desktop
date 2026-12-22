@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Nodexa
+GenericName=Private Messenger
+Comment=Private, serverless peer-to-peer messaging on Tox
+Exec=nodexa
+Icon=com.bvmdebu.nodexa
+Terminal=false
+Categories=Network;InstantMessaging;
+Keywords=chat;messenger;tox;p2p;private;
+StartupNotify=true
+StartupWMClass=Nodexa

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.bvmdebu.nodexa</id>
+  <name>Nodexa</name>
+  <summary>Private, serverless peer-to-peer messaging on Tox</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-only</project_license>
+  <description>
+    <p>
+      Nodexa is a native, multiplatform peer-to-peer messenger built on the Tox
+      protocol. Chat directly with friends, share files, make voice and video
+      calls, join groups and share Stories/Posts and 24-hour Statuses — without
+      servers, accounts or cloud services.
+    </p>
+    <p>
+      Desktop builds run real c-toxcore and ToxAV through a bundled native
+      bridge. Messages, calls and file transfers are peer-to-peer; only Tox DHT
+      bootstrap nodes are contacted for peer discovery.
+    </p>
+  </description>
+  <launchable type="desktop-id">com.bvmdebu.nodexa.desktop</launchable>
+  <url type="homepage">https://github.com/bvmdebu/Nodexa</url>
+  <categories>
+    <category>Network</category>
+    <category>InstantMessaging</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.2.0" date="2026-12-19"/>
+  </releases>
+</component>

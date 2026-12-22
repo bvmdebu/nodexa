@@ -1,0 +1,247 @@
+CREATE TABLE IF NOT EXISTS ContactEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    lastSeen INTEGER,
+    connectionStatus TEXT NOT NULL,
+    isGroup INTEGER NOT NULL DEFAULT 0,
+    memberCount INTEGER NOT NULL DEFAULT 0,
+    blocked INTEGER NOT NULL DEFAULT 0,
+    archived INTEGER NOT NULL DEFAULT 0,
+    unreadCount INTEGER NOT NULL DEFAULT 0,
+    pinned INTEGER NOT NULL DEFAULT 0,
+    muted INTEGER NOT NULL DEFAULT 0,
+    about TEXT NOT NULL DEFAULT '',
+    alias TEXT,
+    favorite INTEGER NOT NULL DEFAULT 0,
+    avatarKey TEXT,
+    topic TEXT NOT NULL DEFAULT '',
+    greeting TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS MessageEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    contactId TEXT NOT NULL,
+    text TEXT NOT NULL,
+    sentByMe INTEGER NOT NULL,
+    timestamp INTEGER NOT NULL,
+    state TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'TEXT',
+    attachmentName TEXT,
+    durationMs INTEGER,
+    replyToText TEXT,
+    reaction TEXT,
+    senderId TEXT,
+    senderName TEXT,
+    FOREIGN KEY (contactId) REFERENCES ContactEntity (id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_message_contact ON MessageEntity (contactId);
+
+CREATE TABLE IF NOT EXISTS FriendRequestEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    publicKey TEXT NOT NULL,
+    message TEXT NOT NULL,
+    timestamp INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS HubPostEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    author TEXT NOT NULL,
+    text TEXT NOT NULL,
+    timestamp INTEGER NOT NULL,
+    likes INTEGER NOT NULL DEFAULT 0,
+    likedByMe INTEGER NOT NULL DEFAULT 0,
+    audience TEXT NOT NULL DEFAULT '',
+    mediaLabel TEXT,
+    views INTEGER NOT NULL DEFAULT 0,
+    viewedByMe INTEGER NOT NULL DEFAULT 0,
+    attachmentName TEXT,
+    trimMs INTEGER,
+    markup TEXT,
+    mediaSha256 TEXT NOT NULL DEFAULT '',
+    repostOfAuthor TEXT
+);
+
+CREATE TABLE IF NOT EXISTS CommentEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    postId TEXT NOT NULL,
+    author TEXT NOT NULL,
+    text TEXT NOT NULL,
+    timestamp INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS StoryEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    author TEXT NOT NULL,
+    text TEXT NOT NULL,
+    timestamp INTEGER NOT NULL,
+    mediaLabel TEXT,
+    attachmentName TEXT,
+    trimMs INTEGER,
+    markup TEXT,
+    mediaSha256 TEXT NOT NULL DEFAULT '',
+    saved INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS CallRecordEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    contactId TEXT NOT NULL,
+    video INTEGER NOT NULL,
+    outgoing INTEGER NOT NULL,
+    answered INTEGER NOT NULL,
+    durationSeconds INTEGER NOT NULL,
+    timestamp INTEGER NOT NULL,
+    conference INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS GroupMemberEntity (
+    groupId TEXT NOT NULL,
+    contactId TEXT NOT NULL,
+    role TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (groupId, contactId)
+);
+
+CREATE TABLE IF NOT EXISTS GroupInviteEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    groupId TEXT NOT NULL,
+    groupName TEXT NOT NULL,
+    inviterId TEXT NOT NULL,
+    inviterName TEXT NOT NULL,
+    timestamp INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS SettingEntity (
+    key TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+upsertContact:
+INSERT OR REPLACE INTO ContactEntity (id, name, lastSeen, connectionStatus, isGroup, memberCount, blocked, archived, unreadCount, pinned, muted, about, alias, favorite, avatarKey, topic, greeting)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectAllContacts:
+SELECT * FROM ContactEntity ORDER BY name;
+
+selectContactById:
+SELECT * FROM ContactEntity WHERE id = ?;
+
+deleteContactById:
+DELETE FROM ContactEntity WHERE id = ?;
+
+insertMessage:
+INSERT OR REPLACE INTO MessageEntity (id, contactId, text, sentByMe, timestamp, state, kind, attachmentName, durationMs, replyToText, reaction, senderId, senderName)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectMessagesForContact:
+SELECT * FROM MessageEntity WHERE contactId = ? ORDER BY timestamp;
+
+updateMessageState:
+UPDATE MessageEntity SET state = ? WHERE id = ?;
+
+deleteMessagesForContact:
+DELETE FROM MessageEntity WHERE contactId = ?;
+
+insertFriendRequest:
+INSERT OR REPLACE INTO FriendRequestEntity (id, publicKey, message, timestamp) VALUES (?, ?, ?, ?);
+
+selectFriendRequests:
+SELECT * FROM FriendRequestEntity ORDER BY timestamp DESC;
+
+insertHubPost:
+INSERT OR REPLACE INTO HubPostEntity (id, author, text, timestamp, likes, likedByMe, audience, mediaLabel, views, viewedByMe, attachmentName, trimMs, markup, mediaSha256, repostOfAuthor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectHubPosts:
+SELECT * FROM HubPostEntity ORDER BY timestamp DESC;
+
+insertComment:
+INSERT OR REPLACE INTO CommentEntity (id, postId, author, text, timestamp) VALUES (?, ?, ?, ?, ?);
+
+selectCommentsForPost:
+SELECT * FROM CommentEntity WHERE postId = ? ORDER BY timestamp;
+
+deleteCommentsForPost:
+DELETE FROM CommentEntity WHERE postId = ?;
+
+insertStory:
+INSERT OR REPLACE INTO StoryEntity (id, author, text, timestamp, mediaLabel, attachmentName, trimMs, markup, mediaSha256, saved) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectStories:
+SELECT * FROM StoryEntity ORDER BY timestamp;
+
+insertCallRecord:
+INSERT OR REPLACE INTO CallRecordEntity (id, contactId, video, outgoing, answered, durationSeconds, timestamp, conference) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+selectCallRecords:
+SELECT * FROM CallRecordEntity ORDER BY timestamp DESC LIMIT 100;
+
+insertGroupMember:
+INSERT OR REPLACE INTO GroupMemberEntity (groupId, contactId, role, name) VALUES (?, ?, ?, ?);
+
+selectGroupMembers:
+SELECT * FROM GroupMemberEntity;
+
+deleteGroupMembersForGroup:
+DELETE FROM GroupMemberEntity WHERE groupId = ?;
+
+insertGroupInvite:
+INSERT OR REPLACE INTO GroupInviteEntity (id, groupId, groupName, inviterId, inviterName, timestamp) VALUES (?, ?, ?, ?, ?, ?);
+
+selectGroupInvites:
+SELECT * FROM GroupInviteEntity ORDER BY timestamp DESC;
+
+deleteGroupInvite:
+DELETE FROM GroupInviteEntity WHERE id = ?;
+
+insertSetting:
+INSERT OR REPLACE INTO SettingEntity (key, value) VALUES (?, ?);
+
+selectSettings:
+SELECT * FROM SettingEntity;
+
+deleteAllContacts:
+DELETE FROM ContactEntity;
+
+deleteAllMessages:
+DELETE FROM MessageEntity;
+
+deleteAllFriendRequests:
+DELETE FROM FriendRequestEntity;
+
+deleteAllHubPosts:
+DELETE FROM HubPostEntity;
+
+deleteAllComments:
+DELETE FROM CommentEntity;
+
+deleteAllStories:
+DELETE FROM StoryEntity;
+
+deleteAllCallRecords:
+DELETE FROM CallRecordEntity;
+
+deleteAllGroupMembers:
+DELETE FROM GroupMemberEntity;
+
+deleteAllGroupInvites:
+DELETE FROM GroupInviteEntity;
+
+deleteAllSettings:
+DELETE FROM SettingEntity;
+
+CREATE TABLE IF NOT EXISTS SecureEntity (
+    key TEXT NOT NULL PRIMARY KEY,
+    value BLOB NOT NULL
+);
+
+insertSecureValue:
+INSERT OR REPLACE INTO SecureEntity (key, value) VALUES (?, ?);
+
+selectSecureValues:
+SELECT * FROM SecureEntity;
+
+deleteSecureValue:
+DELETE FROM SecureEntity WHERE key = ?;
+
+deleteAllSecureValues:
+DELETE FROM SecureEntity;

@@ -1,0 +1,2 @@
+ALTER TABLE MessageEntity ADD COLUMN senderId TEXT;
+ALTER TABLE MessageEntity ADD COLUMN senderName TEXT;

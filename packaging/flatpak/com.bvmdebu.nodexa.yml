@@ -1,0 +1,49 @@
+app-id: com.bvmdebu.nodexa
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.openjdk21
+command: nodexa
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=x11
+  - --device=dri
+  - --filesystem=xdg-download
+  - --talk-name=org.freedesktop.Notifications
+modules:
+  - name: nodexa
+    buildsystem: simple
+    sources:
+      - type: file
+        path: Nodexa.jar
+        dest-filename: Nodexa.jar
+      - type: file
+        path: com.bvmdebu.nodexa.png
+      - type: file
+        path: com.bvmdebu.nodexa.desktop
+      - type: file
+        path: com.bvmdebu.nodexa.metainfo.xml
+      - type: file
+        path: nodexa-launcher.sh
+      - type: file
+        path: lib/libopus.so.0
+      - type: file
+        path: lib/libvpx.so.12
+    build-commands:
+      - install -Dm644 Nodexa.jar /app/share/nodexa/Nodexa.jar
+      - |
+        if [ -d /usr/lib/sdk/openjdk21/jre ]; then
+          cp -r /usr/lib/sdk/openjdk21/jre /app/jre
+        else
+          mkdir -p /app/jre
+          cp -r /usr/lib/sdk/openjdk21/* /app/jre/
+        fi
+      - install -Dm755 nodexa-launcher.sh /app/bin/nodexa
+      - install -Dm644 com.bvmdebu.nodexa.desktop /app/share/applications/com.bvmdebu.nodexa.desktop
+      - install -Dm644 com.bvmdebu.nodexa.metainfo.xml /app/share/metainfo/com.bvmdebu.nodexa.metainfo.xml
+      - install -Dm644 com.bvmdebu.nodexa.png /app/share/icons/hicolor/512x512/apps/com.bvmdebu.nodexa.png
+      - install -Dm644 libopus.so.0 /app/lib/libopus.so.0
+      - install -Dm644 libvpx.so.12 /app/lib/libvpx.so.12

@@ -1,0 +1,18 @@
+Nodexa bundled ringtones (30-second edits)
+==========================================
+
+The following 30-second excerpts are edited from tracks released by
+NoCopyrightSounds (NCS) and are used under the NCS usage policy, which
+permits use in free and commercial projects with attribution:
+
+1. "On & On (feat. Daniel Levi)" - Cartoon, Jeja, Daniel Levi
+2. "Heroes Tonight (feat. Johnning)" - Janji, Johnning
+3. "Invincible" - DEAF KEV
+4. "My Heart" - Different Heaven & EH!DE
+5. "Sky High" - Elektronomia
+
+Music source: NoCopyrightSounds - https://ncs.io / https://nocopyrightsounds.co.uk
+License/usage policy: https://ncs.io/UsagePolicy
+
+Edits: 30-second excerpts, loudness-normalized, mono 22.05 kHz 16-bit PCM WAV
+for offline ringtone playback. No endorsement by NCS or the artists is implied.

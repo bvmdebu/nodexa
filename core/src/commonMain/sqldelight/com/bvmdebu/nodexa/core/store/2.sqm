@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS SecureEntity (
+    key TEXT NOT NULL PRIMARY KEY,
+    value BLOB NOT NULL
+);

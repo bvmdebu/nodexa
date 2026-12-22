@@ -1,0 +1,70 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Core tests
+        run: ./gradlew :core:jvmTest
+      - name: Android APK
+        run: ./gradlew :composeApp:assembleDebug
+      - name: Desktop uber jar
+        run: ./gradlew :composeApp:packageUberJarForCurrentOS
+      - name: Install Flatpak tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y flathub org.freedesktop.Sdk//24.08 org.freedesktop.Sdk.Extension.openjdk21//24.08
+      - name: Flatpak bundle
+        run: ./gradlew :composeApp:buildFlatpak
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nodexa-linux
+          path: |
+            composeApp/build/outputs/apk/debug/composeApp-debug.apk
+            composeApp/build/compose/flatpak/*.flatpak
+            composeApp/build/compose/jars/Nodexa-linux-x64-*.jar
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Windows EXE
+        run: ./gradlew :composeApp:packageExe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nodexa-windows
+          path: composeApp/build/compose/binaries/main/exe/*.exe
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: macOS DMG
+        run: ./gradlew :composeApp:packageDmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nodexa-macos
+          path: composeApp/build/compose/binaries/main/dmg/*.dmg
